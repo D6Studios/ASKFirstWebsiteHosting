@@ -23,6 +23,15 @@
         <div id="unity-build-title">ASKFirst v2-</div>
       </div>
     </div>
+
+    <!-- Portrait overlay -->
+    <div id="rotate-overlay">
+        <div id="rotate-icon">
+            <img src="TemplateData/rotatePhoneWhite.svg" alt="Rotate phone">
+        </div>
+
+        <p>Please rotate your device</p>
+    </div>
     <script>
       var canvas = document.querySelector("#unity-canvas");
 
@@ -52,12 +61,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/ASKFirstWebsiteTest.loader.js";
+      var loaderUrl = buildUrl + "/ASKFirstWebsiteHosting.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/ASKFirstWebsiteTest.data.unityweb",
-        frameworkUrl: buildUrl + "/ASKFirstWebsiteTest.framework.js.unityweb",
-        codeUrl: buildUrl + "/ASKFirstWebsiteTest.wasm.unityweb",
+        dataUrl: buildUrl + "/ASKFirstWebsiteHosting.data.unityweb",
+        frameworkUrl: buildUrl + "/ASKFirstWebsiteHosting.framework.js.unityweb",
+        codeUrl: buildUrl + "/ASKFirstWebsiteHosting.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "ASKFirst v2-",
@@ -120,6 +129,35 @@
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
                   unityInstance.SetFullscreen(1);
                 };
+                
+                let wasPortrait = null;
+
+                function checkOrientation() {
+
+                  const isPortrait =
+                      window.innerHeight > window.innerWidth;
+
+                  if (isPortrait === wasPortrait)
+                      return;
+
+                  wasPortrait = isPortrait;
+
+                  if (isPortrait) {
+                      unityInstance.SendMessage(
+                          "GameManager",
+                          "PauseGame"
+                      );
+                  } 
+                  else {
+                      unityInstance.SendMessage(
+                          "GameManager",
+                          "ResumeGame"
+                      );
+                  }
+                }
+
+                window.addEventListener("resize", checkOrientation);
+                checkOrientation();
 
               }).catch((message) => {
                 alert(message);
